@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumen</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div class="cursor-spotlight" id="spotlight"><div class="cursor-spotlight-inner" id="spotlight-inner"></div></div>
+
+  <!-- Onboarding Modal -->
+  <div class="modal-overlay hidden" id="onboarding-modal">
+    <div class="modal-card">
+      <div class="modal-icon">
+        <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+      </div>
+      <h2 class="modal-title" id="modal-greeting">Welcome to Lumen</h2>
+      <p class="modal-sub">What brings you here today? I'll set things up to match your flow.</p>
+      <div class="modal-options">
+        <button class="modal-option" data-usecase="code">
+          <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <div class="modal-option-title">Write &amp; debug code</div>
+          <div class="modal-option-sub">Ship faster with an AI pair programmer</div>
+        </button>
+        <button class="modal-option" data-usecase="write">
+          <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <div class="modal-option-title">Draft &amp; edit writing</div>
+          <div class="modal-option-sub">Emails, docs, essays, anything</div>
+        </button>
+        <button class="modal-option" data-usecase="research">
+          <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <div class="modal-option-title">Research &amp; learn</div>
+          <div class="modal-option-sub">Deep explanations, breakdowns</div>
+        </button>
+        <button class="modal-option" data-usecase="plan">
+          <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <div class="modal-option-title">Plan &amp; strategize</div>
+          <div class="modal-option-sub">Projects, goals, roadmaps</div>
+        </button>
+      </div>
+      <button class="modal-skip" id="modal-skip">Skip for now</button>
+    </div>
+  </div>
+
+  <!-- App Layout -->
+  <div class="app-layout">
+    <div class="app-bg">
+      <div class="lumen-aurora"></div>
+      <div class="lumen-grid"></div>
+    </div>
+
+<div id="sidebar-mount"></div>
+
+    <!-- ── Main ────────────────────────────────────────────── -->
+    <main class="chat-main">
+      <div class="topbar">
+        <button class="topbar-toggle" id="sidebar-toggle">
+          <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="9" x2="9" y1="3" y2="21"/></svg>
+        </button>
+        <span class="topbar-title" id="topbar-title">New conversation</span>
+        <div class="topbar-right">
+          <span class="model-badge" id="model-badge">Lumen Core</span>
+          <span class="topbar-kbd">⌘K</span>
+        </div>
+      </div>
+
+      <!-- Chat Stage -->
+      <div class="chat-stage" id="chat-stage">
+        <!-- Drifting background orbs (always visible) -->
+        <div class="chat-orbs" aria-hidden="true">
+          <div class="chat-orb chat-orb-1"></div>
+          <div class="chat-orb chat-orb-2"></div>
+          <div class="chat-orb chat-orb-3"></div>
+          <div class="chat-orb chat-orb-4"></div>
+        </div>
+
+        <!-- Empty state — hero greeting + stars + chips -->
+        <div class="chat-empty" id="chat-empty">
+          <!-- Starfield (populated by JS) -->
+          <div class="chat-stars" id="chat-stars" aria-hidden="true"></div>
+
+          <!-- Pulsing halo -->
+          <div class="chat-empty-halo" aria-hidden="true"></div>
+
+          <!-- Hero greeting text -->
+          <div class="chat-hero">
+            <h1 class="chat-hero-title" id="chat-hero-title">Your move.</h1>
+            <p class="chat-hero-sub">Ask anything — I think, plan, and build with you.</p>
+          </div>
+
+          <!-- Suggestion chips -->
+          <div class="suggestion-chips">
+            <button class="suggestion-chip" data-prompt="Help me structure my project this week">
+              <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              Plan my week
+            </button>
+            <button class="suggestion-chip" data-prompt="Write a clean JavaScript function with error handling">
+              <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              Write code
+            </button>
+            <button class="suggestion-chip" data-prompt="Explain how the JavaScript event loop works">
+              <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              Explain a concept
+            </button>
+            <button class="suggestion-chip" data-prompt="Draft a professional follow-up email after a meeting">
+              <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              Draft writing
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Dock -->
+      <div class="input-dock">
+        <div class="input-wrapper">
+          <textarea id="chat-input" class="chat-textarea" placeholder="Message Lumen…" rows="1"></textarea>
+          <div class="input-footer">
+            <span class="slash-hint">/ for commands</span>
+
+            <!-- Model picker -->
+            <div class="model-picker" id="model-picker">
+              <div class="model-dropdown hidden" id="model-dropdown">
+                <div class="model-dropdown-title">Choose model</div>
+                <button class="model-option active" data-model="Lumen Core">
+                  <div class="model-option-dot" style="background:hsl(188 70% 50%)"></div>
+                  <div>
+                    <div class="model-option-name">Lumen Core</div>
+                    <div class="model-option-desc">Balanced · most tasks</div>
+                  </div>
+                  <svg class="model-option-check icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <button class="model-option" data-model="Lumen Spark">
+                  <div class="model-option-dot" style="background:hsl(50 90% 55%)"></div>
+                  <div>
+                    <div class="model-option-name">Lumen Spark</div>
+                    <div class="model-option-desc">Fast · everyday tasks</div>
+                  </div>
+                  <svg class="model-option-check icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <button class="model-option" data-model="Lumen Ultra">
+                  <div class="model-option-dot" style="background:hsl(280 65% 62%)"></div>
+                  <div>
+                    <div class="model-option-name">Lumen Ultra</div>
+                    <div class="model-option-desc">Powerful · complex work</div>
+                  </div>
+                  <svg class="model-option-check icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+                <button class="model-option" data-model="Lumen Think">
+                  <div class="model-option-dot" style="background:hsl(210 80% 60%)"></div>
+                  <div>
+                    <div class="model-option-name">Lumen Think</div>
+                    <div class="model-option-desc">Deep reasoning · analysis</div>
+                  </div>
+                  <svg class="model-option-check icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </button>
+              </div>
+              <button class="model-picker-btn" id="model-picker-btn" title="Switch model">
+                <span id="model-name-display">Lumen Core</span>
+                <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+            </div>
+
+            <button class="input-send" id="send-btn" disabled>
+              <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </button>
+
+            <!-- Voice button (press & hold) -->
+            <button class="input-voice" id="voice-btn" title="Hold to speak">
+              <svg class="icon mic-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="9" y2="15"/><line x1="9" x2="9" y1="6" y2="18"/><line x1="14" x2="14" y1="3" y2="21"/><line x1="19" x2="19" y1="7" y2="17"/></svg>
+              <span class="voice-bars" aria-hidden="true">
+                <span class="voice-bar"></span>
+                <span class="voice-bar"></span>
+                <span class="voice-bar"></span>
+                <span class="voice-bar"></span>
+                <span class="voice-bar"></span>
+              </span>
+            </button>
+            <button class="input-stop" id="stop-btn" style="display:none">
+              <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="5" y="5" rx="2" ry="2"/></svg>
+              Stop
+            </button>
+          </div>
+        </div>
+        <!-- Token usage bar (always visible) -->
+        <div class="token-bar-row" id="token-bar-row">
+          <div class="token-bar-track">
+            <div class="token-bar-fill" id="token-bar-fill" style="width:0%"></div>
+          </div>
+          <span class="token-bar-label" id="token-bar-label">0 / 128k tokens used</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    (function(){
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', 'sidebar.html', false);
+      xhr.send(null);
+      document.getElementById('sidebar-mount').outerHTML = xhr.responseText;
+    })();
+  </script>
+  <script src="../shared/main.js"></script>
+  <script src="chat.js"></script>
+</body>
+</html>
